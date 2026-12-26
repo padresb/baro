@@ -1,3 +1,4 @@
+mod help;
 mod log;
 mod station;
 mod view;
@@ -5,6 +6,20 @@ mod view;
 use log::{Log,Reading,SKIES,WIND};
 use std::{io,fs,path::{Path,PathBuf},sync::mpsc::{self,Receiver,RecvTimeoutError},time::{Instant,Duration}};
 use violet::{Screen,time,device::*,faceplate::Typography};
+
+pub const SUBTITLE: &str = "Forecast weather from air pressure";
+pub const GUIDE: &[(&str, &str)] = &[
+    ("Log a reading",
+     "Tap Add field entry. Enter sea-level pressure in hPa from a weather report, then set the wind direction and sky conditions. Save your note."),
+    ("Find a station",
+     "Choose a station and tap Sync station to request airport observations from NOAA. Field notes work offline and stay separate from each station."),
+    ("Read the graph",
+     "The dots plot 48 hours of readings. The ring marks the latest visible reading. Tap History for exact times and values."),
+    ("Compare readings",
+     "Take another reading three hours later. For example, a fall from 1015 to 1011 hPa shows as Falling fast."),
+    ("Use the outlook",
+     "The Zambretti estimate uses pressure, its trend and wind direction. Check official forecasts and alerts before making weather-sensitive plans."),
+];
 
 const ROOT:&str="/data/baro";
 type Report=Result<Vec<Reading>,&'static str>;
@@ -139,21 +154,26 @@ fn main() -> io::Result<()> {
     let city=violet::sys("get time.city").trim().parse().unwrap_or(0);
     let mut a=App::new(Path::new(ROOT),time::now_utc(),city);
     let mut dirty=true;
+    let mut guide = help::Guide::default();
     loop {
         dirty|=a.poll();
+        dirty |= guide.tick();
         if dirty {
-            view::draw(&a,&mut canvas,&f);
+            if !guide.open() { view::draw(&a,&mut canvas,&f); }
+            guide.draw(&mut canvas,&f);
             screen.show_all(&canvas);
             dirty=false;
         }
         let wait=if a.job.is_some() {Duration::from_millis(120)} else {Duration::from_secs(60)};
-        match events.recv_timeout(wait) {
+        match events.recv_timeout(guide.wait(wait)) {
             Ok(e) if e.kind==LIFECYCLE=>{
                 if e.value==QUIT {return Ok(());}
+                guide.cancel_touch();
                 a.pressed=None;
                 a.now=time::now_utc();
                 dirty|=e.focus_gained();
             }
+            Ok(e) if guide.handle(&e,a.page==Page::Trend && a.pressed.is_none())=>dirty=true,
             Ok(e) if e.kind==TOUCH_DOWN=>{a.down(e.x,e.y);dirty=true;}
             Ok(e) if e.kind==TOUCH_MOVE=>{dirty|=a.drag(e.x);}
             Ok(e) if e.kind==TOUCH_UP=>{a.now=time::now_utc();a.up(e.x,e.y);dirty=true;}

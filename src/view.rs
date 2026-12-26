@@ -20,7 +20,7 @@ pub fn hit(a:&App,x:i32,y:i32) -> Option<Action> {
     }
     match a.page {
         Screen::Trend=>match y {
-            32..=81 if x>274=>Some(Page(Screen::History)),
+            32..=77 if (238..310).contains(&x)=>Some(Page(Screen::History)),
             86..=136=>Some(Page(Screen::Stations)),
             575..=639=>Some(Page(Screen::Entry)),
             647..=704 if a.station==0=>Some(Page(Screen::Stations)),
@@ -141,9 +141,15 @@ fn trend(a:&App,c:&mut Canvas,f:&Typography) {
         small(c,f,&format!("{}   ·   Wind {}",SKIES[r.sky],WIND[r.wind]),180.,508.,CLOUD);
     } else {
         mid(c,f,if a.locked {"Unreadable log"} else {"Start a pressure trend"},180.,194.,CREAM);
-        small(c,f,if a.locked {"Existing file preserved."}
-            else if a.station==0 {"Enter sea-level pressure and sky."}
-            else {"Tap Sync for recent station readings."},180.,237.,MINT);
+        if a.locked {
+            small(c,f,"Existing file preserved.",180.,237.,MINT);
+        } else if a.station==0 {
+            small(c,f,"Tap Add field entry to log pressure.",180.,237.,MINT);
+            small(c,f,"Repeat in three hours to see the change.",180.,265.,CLOUD);
+        } else {
+            small(c,f,"Tap Sync station to load readings.",180.,237.,MINT);
+            small(c,f,"Each station has a separate history.",180.,265.,CLOUD);
+        }
         small(c,f,"Pressure · hPa",180.,508.,CLOUD);
     }
     graph(a,c,f);
@@ -211,10 +217,16 @@ pub fn draw(a:&App,c:&mut Canvas,f:&Typography) {
         Screen::History=>("History","Newest readings appear first"),
         Screen::Stations=>("Source","Field notes and stations stay separate"),
     };
-    st::name(c,f,title,st::NAME_TOP);
-    mid(c,f,if a.page==Screen::Trend {"Source"} else {"Back"},43.,49.,INK);
+    if a.page==Screen::Trend {
+        crate::help::header_ink(c,f,title,crate::SUBTITLE,INK,GREY);
+        mid(c,f,"Source",43.,35.,INK);
+        mid(c,f,"History",274.,35.,INK);
+    } else {
+        st::name(c,f,title,st::NAME_TOP);
+        mid(c,f,"Back",43.,49.,INK);
+    }
     match a.page {
-        Screen::Trend=>{mid(c,f,"History",315.,49.,INK);trend(a,c,f);}
+        Screen::Trend=>trend(a,c,f),
         Screen::Entry=>edit(a,c,f),
         Screen::Stations=>stations(a,c,f),
         Screen::History=>history(a,c,f),

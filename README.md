@@ -1,8 +1,24 @@
 # Weather Log for VioletOS
 
+**Forecast weather from air pressure.**
+
+Tap the **ⓘ** button at the top right of the main screen for a short guide with examples. Scroll to read more. Tap Back or swipe right from the left edge to return.
+
+<img src="preview.png" width="245" alt="Weather Log in Violet Agent Preview"> <img src="guide.png" width="245" alt="First steps in the Weather Log guide">
+
+[Download v0.2.0](https://github.com/padresb/baro/releases/tag/v0.2.0) · [VioletOS mission #196](https://github.com/Immortal-Protocols/VioletOS/issues/196)
+
+The two screens above are from the AArch64 build in Violet Agent Preview. All 14 host tests passed. The guide works offline and requires no additional permissions.
+
+## Get started
+
 Open the app to see 48 hours of pressure readings, the three-hour change and a short local outlook. Tap **Add field entry** to set sea-level pressure in hPa, wind direction and sky conditions. The slider covers 870.0–1085.0 hPa. The four buttons adjust by 1 or 0.1 hPa. **History** shows dated readings in the phone's time zone.
 
+<details><summary>Earlier examples from v0.1.0</summary>
+
 <img src="pressure.png" width="270" alt="Falling pressure with a 48-hour dotted graph"> <img src="entry.png" width="270" alt="Manual pressure, wind and sky entry">
+
+</details>
 
 ## Reading the graph
 
@@ -27,6 +43,6 @@ cargo test --offline -p baro
 ./build baro
 ```
 
-The ten host tests cover storm scenarios, trend boundaries, irregular samples, storage, corrupted logs, year rollover, simulated SDK requests, station changes during sync, touch controls and rendering. Set `BARO_FRAMES` to an existing directory to capture host screens. The screenshots use synthetic observations. AArch64 packaging was checked locally. Live station responses and handset operation remain unverified.
+The host tests cover storm scenarios, trend boundaries, irregular samples, storage, corrupted logs, year rollover, simulated SDK requests, station changes during sync, touch controls and rendering. Set `BARO_FRAMES` to an existing directory to capture host screens. The screenshots use synthetic observations. AArch64 packaging was checked locally. Live station responses and handset operation remain unverified.
 
 Built by [@padresb](https://github.com/padresb) for [Immortal-Protocols/VioletOS#196](https://github.com/Immortal-Protocols/VioletOS/issues/196).

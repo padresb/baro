@@ -214,3 +214,16 @@ fn station_sync_over_sdk_fixture() {
     assert!(a.job.is_none());
     assert_eq!(a.message,"Wait a minute between requests");
 }
+
+#[test]
+fn guide_area_cannot_open_history_or_write_a_reading() {
+    let dir = Scratch::new();
+    let mut a = dir.app();
+    assert_eq!(view::hit(&a,668,100), None);
+    tap(&mut a,548,92);
+    assert_eq!(a.page,Page::History);
+    tap(&mut a,84,110);
+    assert_eq!(a.page,Page::Trend);
+    assert!(a.log.rows.is_empty());
+    assert!(a.job.is_none());
+}
